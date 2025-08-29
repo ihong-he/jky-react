@@ -2,7 +2,7 @@ import { createBrowserRouter } from "react-router-dom";
 import Layout from "@/pages/Layout";
 import Login from "@/pages/Login";
 
-export const router = createBrowserRouter([
+const router = createBrowserRouter([
     {
         path: "/",
         element: <Layout />,
@@ -13,3 +13,5 @@ export const router = createBrowserRouter([
         element: <Login />,
     }
 ]);
+
+export default router;
