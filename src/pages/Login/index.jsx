@@ -1,9 +1,26 @@
 import React from "react";
-import { Card, Space, Button, Checkbox, Form, Input } from "antd";
+import { Card, Space, Button, Checkbox, Form, Input, message } from "antd";
 import "./index.scss";
 import logo from "@/assets/logo.png";
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
+import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { fetchLogin } from "@/store/modules/user";
 function Login() {
+
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const onFinish = (values) => {
+    console.log("Success:", values);
+    dispatch(fetchLogin(values)).then((res) => {
+      if (res.code === 200) {
+        message.success("登录成功");
+        navigate("/");
+      } else {
+        message.error(res.msg);
+      }
+    });
+  };
 
   return (
     <>
@@ -18,10 +35,11 @@ function Login() {
               initialValues={{ remember: true }}
               autoComplete="off"
               validateTrigger="onBlur"
+              onFinish={onFinish}
             >
               <Form.Item
                 label={null}
-                name="username"
+                name="mobile"
                 rules={[
                   { required: true, message: "请输入手机号!" },
                   {pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号!"}
@@ -41,7 +59,7 @@ function Login() {
                 <Input.Password placeholder="请输入密码" prefix={<LockOutlined />}/>
               </Form.Item>
 
-              <Form.Item name="remember" valuePropName="checked" label={null}>
+              <Form.Item name={null} valuePropName="checked" label={null}>
                 <Checkbox>记住我？</Checkbox>
               </Form.Item>
 
