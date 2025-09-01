@@ -12,8 +12,13 @@ function Login() {
   const navigate = useNavigate();
   const onFinish = (values) => {
     console.log("Success:", values);
-    dispatch(fetchLogin(values)).then((res) => {
-      if (res.code === 200) {
+    const loginForm = {
+      mobile: values.mobile,
+      code: values.password,
+    };
+    dispatch(fetchLogin(loginForm)).then((res) => {
+      console.log('res-->>>', res);
+      if (res.message === "OK") {
         message.success("登录成功");
         navigate("/");
       } else {
@@ -32,7 +37,7 @@ function Login() {
           <div className="card-content">
             <Form
               name="basic"
-              initialValues={{ remember: true }}
+              initialValues={{ remember: true, mobile: "13888888888", password: "246810"}}
               autoComplete="off"
               validateTrigger="onBlur"
               onFinish={onFinish}
@@ -46,7 +51,7 @@ function Login() {
 
                 ]}
               >
-                <Input placeholder="请输入手机号" prefix={<UserOutlined />}/>
+                <Input placeholder="请输入手机号" prefix={<UserOutlined />} value="13888888888"/>
               </Form.Item>
 
               <Form.Item
@@ -59,7 +64,7 @@ function Login() {
                 <Input.Password placeholder="请输入密码" prefix={<LockOutlined />}/>
               </Form.Item>
 
-              <Form.Item name={null} valuePropName="checked" label={null}>
+              <Form.Item name="remember" valuePropName="checked" label={null}>
                 <Checkbox>记住我？</Checkbox>
               </Form.Item>
 

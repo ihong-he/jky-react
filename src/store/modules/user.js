@@ -22,9 +22,9 @@ const { setToken } = userStore.actions
 const fetchLogin = (loginForm) => {
     return async (dispatch) => {
         const res = await http.post('/authorizations', loginForm)
-        if (res.code === 200) {
-            dispatch(setToken(res.data.token))
-        }
+        dispatch(setToken(res.data.token))
+        // 返回数据给组件使用
+        return res
     }
 }
 
