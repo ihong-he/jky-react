@@ -51,7 +51,7 @@ function Login() {
 
                 ]}
               >
-                <Input placeholder="请输入手机号" prefix={<UserOutlined />} value="13888888888"/>
+                <Input placeholder="请输入手机号" prefix={<UserOutlined />} />
               </Form.Item>
 
               <Form.Item
