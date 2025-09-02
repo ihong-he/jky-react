@@ -12,6 +12,7 @@ import {
 import { Button, Layout, Menu, theme, Dropdown, message, Space } from "antd";
 import "./index.scss";
 import logo from "@/assets/logo.png";
+import { Outlet, useNavigate, useLocation } from "react-router-dom";
 
 const { Header, Sider, Content } = Layout;
 function Layouts() {
@@ -20,8 +21,15 @@ function Layouts() {
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
-  const onClick = ({ key }) => {
+  const navigate = useNavigate();
+  const location = useLocation()
+  const selectedKey = location.pathname
+  const handleDropdownItemClick = ({ key }) => {
     message.info(`Click on item ${key}`);
+  };
+
+  const menuClick = (route) => {
+    navigate(route.key);
   };
   const items = [
     {
@@ -33,7 +41,7 @@ function Layouts() {
       label: "退出登录",
       key: "2",
       icon: <PoweroffOutlined />,
-    }
+    },
   ];
   return (
     <>
@@ -46,23 +54,25 @@ function Layouts() {
             theme="dark"
             mode="inline"
             defaultSelectedKeys={["1"]}
+            selectedKeys={selectedKey}
             items={[
               {
-                key: "1",
+                key: "/",
                 icon: <HomeOutlined />,
                 label: "首页",
               },
               {
-                key: "2",
+                key: "/article",
                 icon: <DiffOutlined />,
                 label: "文章管理",
               },
               {
-                key: "3",
+                key: "/publish",
                 icon: <FormOutlined />,
                 label: "发布文章",
               },
             ]}
+            onClick={menuClick}
           />
         </Sider>
         <Layout>
@@ -78,7 +88,7 @@ function Layouts() {
               }}
             />
             <div className="header-right">
-              <Dropdown menu={{ items, onClick }}>
+              <Dropdown menu={{ items, onClick: handleDropdownItemClick }}>
                 <a onClick={(e) => e.preventDefault()}>
                   <Space>
                     你好, 管理员
@@ -97,7 +107,8 @@ function Layouts() {
               borderRadius: borderRadiusLG,
             }}
           >
-            Content
+            {/* 二级路由出口 */}
+            <Outlet />
           </Content>
         </Layout>
       </Layout>
