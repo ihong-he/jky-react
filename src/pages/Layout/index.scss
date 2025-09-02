@@ -1,0 +1,21 @@
+.ant-layout {
+    height: 100%;
+
+    .logo-vertical {
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        .layout-img {
+            width: 80%;
+        }
+    }
+
+    .ant-layout-header {
+        display: flex;
+        justify-content: space-between;
+        .header-right {
+            width: 120px;
+        }
+    }
+
+}
