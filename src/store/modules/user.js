@@ -12,11 +12,16 @@ const userStore = createSlice({
         setToken(state, action) {
             state.token = action.payload
             localStorage.setItem('token', action.payload)
+        },
+        // 同步删除token方法
+        removeToken(state) {
+            state.token = ''
+            localStorage.removeItem('token')
         }
     }
 })
 
-const { setToken } = userStore.actions
+const { setToken, removeToken } = userStore.actions
 
 // 异步修改token方法
 const fetchLogin = (loginForm) => {
@@ -29,6 +34,6 @@ const fetchLogin = (loginForm) => {
 }
 
 // 导出异步方法
-export { fetchLogin }
+export { fetchLogin, removeToken }
 // 导出store
 export default userStore.reducer

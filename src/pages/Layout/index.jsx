@@ -8,30 +8,64 @@ import {
   DownOutlined,
   UserOutlined,
   PoweroffOutlined,
+  ExclamationCircleFilled,
 } from "@ant-design/icons";
-import { Button, Layout, Menu, theme, Dropdown, message, Space } from "antd";
+import {
+  Button,
+  Layout,
+  Menu,
+  theme,
+  Dropdown,
+  message,
+  Space,
+  Modal,
+} from "antd";
 import "./index.scss";
 import logo from "@/assets/logo.png";
 import { Outlet, useNavigate, useLocation } from "react-router-dom";
+import { removeToken } from "@/store/modules/user";
+import { useDispatch } from "react-redux";
 
 const { Header, Sider, Content } = Layout;
+const { confirm } = Modal;
 function Layouts() {
+  const dispatch = useDispatch();
   const [collapsed, setCollapsed] = useState(false);
   // 从 Ant Design 的主题中提取出背景色和圆角半径的变量
   const {
     token: { colorBgContainer, borderRadiusLG },
   } = theme.useToken();
   const navigate = useNavigate();
-  const location = useLocation()
-  const selectedKey = location.pathname
+  const location = useLocation();
+  const selectedKey = location.pathname;
   const handleDropdownItemClick = ({ key }) => {
-    message.info(`Click on item ${key}`);
+    // message.info(`Click on item ${key}`);
+    if (key === "2") {
+      // 确认退出登录
+      confirm({
+        title: "警告",
+        icon: <ExclamationCircleFilled />,
+        content: "是否确认退出登录?",
+        okText: "确定",
+        okType: "danger",
+        cancelText: "取消",
+        onOk() {
+          console.log("OK");
+          // 退出登录
+          dispatch(removeToken());
+          navigate("/login");
+        },
+        onCancel() {
+          console.log("Cancel");
+        },
+      });
+    }
   };
 
   const menuClick = (route) => {
     navigate(route.key);
   };
-  const items = [
+  const dropItems = [
     {
       label: "个人中心",
       key: "1",
@@ -88,7 +122,9 @@ function Layouts() {
               }}
             />
             <div className="header-right">
-              <Dropdown menu={{ items, onClick: handleDropdownItemClick }}>
+              <Dropdown
+                menu={{ items: dropItems, onClick: handleDropdownItemClick }}
+              >
                 <a onClick={(e) => e.preventDefault()}>
                   <Space>
                     你好, 管理员
