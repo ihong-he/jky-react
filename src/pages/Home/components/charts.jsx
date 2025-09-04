@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts";
-const Charts = ({title, seriesType}) => {
+const Charts = ({title, seriesType, data}) => {
   const chartRef = useRef(null);
   useEffect(() => {
     // 初始化图表
@@ -19,7 +19,7 @@ const Charts = ({title, seriesType}) => {
       },
       series: [
         {
-          data: [150, 230, 224, 218, 135, 147, 260],
+          data: data || [150, 230, 224, 218, 135, 147, 260],
           type: seriesType || "line",
         },
       ],
@@ -28,6 +28,6 @@ const Charts = ({title, seriesType}) => {
     myChart.setOption(options);
   }, []);
 
-  return <div ref={chartRef} style={{ width: "800px", height: "400px" }}></div>;
+  return <div ref={chartRef} style={{ width: "800px", height: "600px" }}></div>;
 };
 export default Charts;
