@@ -1,3 +1,12 @@
 .publish {
-    
+    .publish-quill .ql-container {
+        height: 300px;
+    }
+
+    .publish-quill .ql-editor {
+        height: 250px;
+        /* 扣掉工具栏高度 */
+        overflow-y: auto;
+    }
+
 }
