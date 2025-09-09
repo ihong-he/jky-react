@@ -1,7 +1,17 @@
-import { Breadcrumb, Button, Form, Input, Select, message } from "antd";
-import { HomeOutlined, FormOutlined } from "@ant-design/icons";
+import {
+  Breadcrumb,
+  Button,
+  Form,
+  Input,
+  Select,
+  message,
+  Radio,
+  Upload,
+  Result,
+} from "antd";
+import { HomeOutlined, FormOutlined, PlusOutlined } from "@ant-design/icons";
 import ReactQuill from "react-quill-new";
-import "react-quill/dist/quill.snow.css"; // 样式
+import "react-quill-new/dist/quill.snow.css"; // 样式
 import "./index.scss";
 import http from "@/utils/http";
 import { useEffect, useState } from "react";
@@ -15,17 +25,34 @@ const Publish = () => {
       setChannels(res.data.channels);
     });
   }, []);
+  // 定义图片上传类型
+  const [imageType, setImageType] = useState(0);
+  // 定义上传图片列表
+  const [imageList, setImageList] = useState([]);
+  // 定义文章是否发布
+  const [isPublish, setIsPublish] = useState(false);
+
+  // 上传图片
+  const handleUploadChange = (info) => {
+    console.log("Upload change:", info);
+    setImageList(info.fileList);
+  };
+  // 确定发布
   const onFinish = (values) => {
     console.log("Success:", values);
+    // 校验图片类型和数量是否吻合
+    if (imageType > 0 && imageList.length !== imageType) {
+      message.error("请上传正确的图片数量！");
+      return;
+    }
     const { channel_id, content, title } = values;
     const params = {
       channel_id,
       content,
       title,
-      type: 1,
       cover: {
-        type: 1,
-        images: [],
+        type: imageType,
+        images: imageList.map((item) => item.response.data.url),
       },
     };
     http
@@ -35,6 +62,7 @@ const Publish = () => {
         if (res.message === "OK") {
           message.success("发布成功！");
           editForm.resetFields();
+          setIsPublish(true);
         } else {
           message.error(res.message || "发布失败！");
         }
@@ -72,58 +100,100 @@ const Publish = () => {
           },
         ]}
       />
-      <Form
-        name="basic"
-        form={editForm}
-        labelCol={{ span: 8 }}
-        wrapperCol={{ span: 16 }}
-        style={{ maxWidth: 1000 }}
-        onFinish={onFinish}
-        onFinishFailed={onFinishFailed}
-        autoComplete="off"
-      >
-        <Form.Item
-          label="标题"
-          name="title"
-          rules={[{ required: true, message: "请输入标题!" }]}
+      {!isPublish ? (
+        <Form
+          name="basic"
+          form={editForm}
+          labelCol={{ span: 8 }}
+          wrapperCol={{ span: 16 }}
+          style={{ maxWidth: 1000 }}
+          onFinish={onFinish}
+          onFinishFailed={onFinishFailed}
+          autoComplete="off"
         >
-          <Input placeholder="请输入标题" />
-        </Form.Item>
-
-        <Form.Item
-          label="频道"
-          name="channel_id"
-          rules={[{ required: true, message: "请选择一个频道!" }]}
-        >
-          <Select showSearch placeholder="请选择频道" optionFilterProp="label">
-            {channels.map((item) => (
-              <Select.Option key={item.id} value={item.id}>
-                {item.name}
-              </Select.Option>
-            ))}
-          </Select>
-        </Form.Item>
-        <Form.Item label="内容" name="content">
-          <ReactQuill
-            className="publish-quill"
-            theme="snow"
-            placeholder="请输入文章内容"
-          />
-        </Form.Item>
-
-        <Form.Item label={null}>
-          <Button
-            htmlType="button"
-            onClick={onReset}
-            style={{ marginRight: 10 }}
+          <Form.Item
+            label="标题"
+            name="title"
+            rules={[{ required: true, message: "请输入标题!" }]}
           >
-            重置
-          </Button>
-          <Button type="primary" htmlType="submit">
-            发布文章
-          </Button>
-        </Form.Item>
-      </Form>
+            <Input placeholder="请输入标题" />
+          </Form.Item>
+
+          <Form.Item
+            label="频道"
+            name="channel_id"
+            rules={[{ required: true, message: "请选择一个频道!" }]}
+          >
+            <Select
+              showSearch
+              placeholder="请选择频道"
+              optionFilterProp="label"
+            >
+              {channels.map((item) => (
+                <Select.Option key={item.id} value={item.id}>
+                  {item.name}
+                </Select.Option>
+              ))}
+            </Select>
+          </Form.Item>
+          <Form.Item label="封面" name="cover">
+            <Radio.Group
+              style={{ marginBottom: 20 }}
+              onChange={(e) => setImageType(e.target.value)}
+            >
+              <Radio value={1}> 单图 </Radio>
+              <Radio value={3}> 三图 </Radio>
+              <Radio value={0}> 无图 </Radio>
+            </Radio.Group>
+            {imageType > 0 && (
+              <Upload
+                name="image"
+                listType="picture-card"
+                showUploadList
+                action="http://geek.itheima.net/v1_0/upload"
+                onChange={handleUploadChange}
+                maxCount={imageType}
+              >
+                <div>
+                  <PlusOutlined />
+                </div>
+              </Upload>
+            )}
+          </Form.Item>
+          <Form.Item label="内容" name="content">
+            <ReactQuill
+              className="publish-quill"
+              theme="snow"
+              placeholder="请输入文章内容"
+            />
+          </Form.Item>
+
+          <Form.Item label={null}>
+            <Button
+              htmlType="button"
+              onClick={onReset}
+              style={{ marginRight: 10 }}
+            >
+              重置
+            </Button>
+            <Button type="primary" htmlType="submit">
+              发布文章
+            </Button>
+          </Form.Item>
+        </Form>
+      ) : (
+        <Result
+          status="success"
+          title="发布成功"
+          subTitle="文章发布成功"
+          extra={[
+            <Button type="primary" key="console">
+              查看文章
+            </Button>,
+            <Button key="buy" onClick={() => {setIsPublish(false)}}>继续发布</Button>,
+          ]}
+        />
+      )}
     </div>
   );
 };
