@@ -1,14 +1,4 @@
-import {
-  Breadcrumb,
-  Button,
-  Form,
-  Input,
-  Select,
-  message,
-  Radio,
-  Upload,
-  Result,
-} from "antd";
+import { Breadcrumb, Button, Form, Input, Select, message, Radio, Upload, Result } from "antd";
 import { HomeOutlined, FormOutlined, PlusOutlined } from "@ant-design/icons";
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css"; // 样式
@@ -107,6 +97,7 @@ const Publish = () => {
           labelCol={{ span: 8 }}
           wrapperCol={{ span: 16 }}
           style={{ maxWidth: 1000 }}
+          initialValues={{ cover: 0 }}
           onFinish={onFinish}
           onFinishFailed={onFinishFailed}
           autoComplete="off"
@@ -138,7 +129,6 @@ const Publish = () => {
           </Form.Item>
           <Form.Item label="封面" name="cover">
             <Radio.Group
-              style={{ marginBottom: 20 }}
               onChange={(e) => setImageType(e.target.value)}
             >
               <Radio value={1}> 单图 </Radio>
@@ -190,7 +180,7 @@ const Publish = () => {
             <Button type="primary" key="console">
               查看文章
             </Button>,
-            <Button key="buy" onClick={() => {setIsPublish(false)}}>继续发布</Button>,
+            <Button key="buy" onClick={() => { setIsPublish(false) }}>继续发布</Button>,
           ]}
         />
       )}
