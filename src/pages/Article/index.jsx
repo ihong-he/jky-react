@@ -3,10 +3,12 @@ import { HomeOutlined, ContainerOutlined, SearchOutlined, EditOutlined, DeleteOu
 import { useEffect, useState } from "react";
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import img404 from '@/assets/error.png'
+import useChannel from '@/hooks/useChannel'
 const Article = () => {
   const { RangePicker } = DatePicker;
+  const { channelList } = useChannel()
   // 频道列表
-  const [channels, setChannels] = useState([]);
+  // const [channels, setChannels] = useState([]);
   // 准备列数据
   const columns = [
     {
@@ -120,8 +122,9 @@ const Article = () => {
             showSearch
             placeholder="请选择频道"
             optionFilterProp="label"
+            style={{width: 180}}
           >
-            {channels.map((item) => (
+            {channelList.map((item) => (
               <Select.Option key={item.id} value={item.id}>
                 {item.name}
               </Select.Option>

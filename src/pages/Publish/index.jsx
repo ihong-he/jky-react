@@ -4,17 +4,14 @@ import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css"; // 样式
 import "./index.scss";
 import http from "@/utils/http";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import useChannel from '@/hooks/useChannel'
 
 const Publish = () => {
   const [editForm] = Form.useForm();
   // 频道列表
+  const { channelList } = useChannel()
   const [channels, setChannels] = useState([]);
-  useEffect(() => {
-    http.get("/channels").then((res) => {
-      setChannels(res.data.channels);
-    });
-  }, []);
   // 定义图片上传类型
   const [imageType, setImageType] = useState(0);
   // 定义上传图片列表
@@ -120,7 +117,7 @@ const Publish = () => {
               placeholder="请选择频道"
               optionFilterProp="label"
             >
-              {channels.map((item) => (
+              {channelList.map((item) => (
                 <Select.Option key={item.id} value={item.id}>
                   {item.name}
                 </Select.Option>
