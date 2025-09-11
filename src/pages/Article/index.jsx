@@ -4,11 +4,75 @@ import { useEffect, useState } from "react";
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import img404 from '@/assets/error.png'
 import useChannel from '@/hooks/useChannel'
+import http from '@/utils/http'
 const Article = () => {
   const { RangePicker } = DatePicker;
-  const { channelList } = useChannel()
+  const [articleForm] = Form.useForm();
   // 频道列表
-  // const [channels, setChannels] = useState([]);
+  const { channelList } = useChannel()
+  // 文章列表数据
+  const [articleList, setArticleList] = useState({ list: [], count: 0 })
+  // 入参数据
+  const [params, setParams] = useState({
+    page: 1, per_page: 5, begin_pubdate: null, end_pubdate: null, status: null, channel_id: null,
+  })
+  // 定义审核状态枚举
+  const statusMap = {
+    0: <Tag color="info">草稿</Tag>,
+    1: <Tag color="primary">待审核</Tag>,
+    2: <Tag color="success">审核通过</Tag>,
+    3: <Tag color="warning">审核失败</Tag>,
+  }
+
+  // 搜索
+  const onSearch = values => {
+    console.log(values);
+    const { status, channel_id, date } = values
+
+    setParams(
+      {
+        ...params,
+        status,
+        channel_id,
+        begin_pubdate: date && date[0].format("YYYY-MM-DD"),
+        end_pubdate: date && date[1].format("YYYY-MM-DD"),
+      }
+    )
+
+  };
+  // 重置
+  const onReset = values => {
+    console.log(values);
+    articleForm.resetFields();
+    fetchArticleList()
+  };
+
+  // 页码改变
+  const pageChange = (page) => {
+    console.log(page);
+    setParams({
+      ...params,
+      page
+    })
+  }
+
+
+  // 获取文章列表
+  const fetchArticleList = () => {
+    http.get("/mp/articles", { params }).then((res) => {
+      const { results, total_count } = res.data;
+      console.log('results', res.data);
+
+      setArticleList({
+        list: results,
+        count: total_count
+      })
+    })
+  }
+
+  useEffect(() => {
+    fetchArticleList()
+  }, [params])
   // 准备列数据
   const columns = [
     {
@@ -27,7 +91,7 @@ const Article = () => {
     {
       title: '状态',
       dataIndex: 'status',
-      render: data => <Tag color="green">审核通过</Tag>
+      render: data => statusMap[data]
     },
     {
       title: '发布时间',
@@ -62,21 +126,6 @@ const Article = () => {
       }
     }
   ]
-  // 准备表格body数据
-  const data = [
-    {
-      id: '8218',
-      comment_count: 0,
-      cover: {
-        images: [],
-      },
-      like_count: 0,
-      pubdate: '2019-03-11 09:00:00',
-      read_count: 2,
-      status: 2,
-      title: 'wkwebview离线化加载h5资源解决方案'
-    }
-  ]
   return (
     <div className="Article">
       {/* 面包屑导航 */}
@@ -106,11 +155,14 @@ const Article = () => {
         initialValues={{ status: '' }}
         autoComplete="off"
         layout="inline"
+        onFinish={onSearch}
+        form={articleForm}
       >
         <Form.Item label="状态" name="status">
           <Radio.Group>
             <Radio value={''}> 全部 </Radio>
             <Radio value={0}> 草稿 </Radio>
+            <Radio value={1}> 待审核 </Radio>
             <Radio value={2}> 审核通过 </Radio>
           </Radio.Group>
         </Form.Item>
@@ -122,7 +174,7 @@ const Article = () => {
             showSearch
             placeholder="请选择频道"
             optionFilterProp="label"
-            style={{width: 180}}
+            style={{ width: 180 }}
           >
             {channelList.map((item) => (
               <Select.Option key={item.id} value={item.id}>
@@ -136,14 +188,25 @@ const Article = () => {
           <RangePicker locale={locale}></RangePicker>
         </Form.Item>
         <Form.Item>
-          <Button type="primary" icon={<SearchOutlined />} htmlType="submit">
-            查询
-          </Button>
+          <Space>
+            <Button htmlType="button" onClick={onReset}>
+              重置
+            </Button>
+            <Button type="primary" icon={<SearchOutlined />} htmlType="submit">
+              查询
+            </Button>
+          </Space>
         </Form.Item>
       </Form>
       <Divider />
       {/* 表格 */}
-      <Table rowKey="id" columns={columns} dataSource={data} />
+      <Table rowKey="id" columns={columns} dataSource={articleList.list} pagination={{
+        current: params.page,
+        pageSize: params.per_page,
+        onChange: pageChange,
+        total: articleList.count,
+        showTotal: (total) => `共 ${total} 条数据`,
+      }} scroll={{ y: 550 }} />
     </div>
   )
 };
