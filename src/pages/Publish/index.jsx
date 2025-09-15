@@ -4,8 +4,9 @@ import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css"; // 样式
 import "./index.scss";
 import http from "@/utils/http";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import useChannel from '@/hooks/useChannel'
+import { useSearchParams } from "react-router-dom";
 
 const Publish = () => {
   const [editForm] = Form.useForm();
@@ -18,6 +19,36 @@ const Publish = () => {
   const [imageList, setImageList] = useState([]);
   // 定义文章是否发布
   const [isPublish, setIsPublish] = useState(false);
+  // 获取URL参数
+  const [searchParams] = useSearchParams()
+  const articleId = searchParams.get('id')
+
+  useEffect(() => {
+    function fetchArticleDetail() {
+      http.get(`/mp/articles/${articleId}`).then(res => {
+        console.log("res-->>>", res);
+        // 获取数据
+        const { cover, ...formValue } = res.data
+        // 设置表单数据
+        editForm.setFieldsValue({ ...formValue, type: cover.type })
+        // 设置图片数量
+        setImageType(cover.type);
+        // 显示图片({url:url})
+        setImageList(cover.images.map(item => {
+          return {
+            url: item,
+          };
+        }));
+        // 显示图片({url:url})
+        // setImageList(cover.images.map(url => {
+        //   return { url }
+        // }))
+      })
+    }
+    if (articleId) {
+      fetchArticleDetail()
+    }
+  }, [articleId])
 
   // 上传图片
   const handleUploadChange = (info) => {
@@ -81,7 +112,7 @@ const Publish = () => {
             title: (
               <>
                 <FormOutlined />
-                <span>发布文章</span>
+                <span>{articleId ? '编辑文章' : '发布文章'}</span>
               </>
             ),
           },
@@ -125,27 +156,32 @@ const Publish = () => {
             </Select>
           </Form.Item>
           <Form.Item label="封面" name="cover">
-            <Radio.Group
-              onChange={(e) => setImageType(e.target.value)}
-            >
-              <Radio value={1}> 单图 </Radio>
-              <Radio value={3}> 三图 </Radio>
-              <Radio value={0}> 无图 </Radio>
-            </Radio.Group>
-            {imageType > 0 && (
-              <Upload
-                name="image"
-                listType="picture-card"
-                showUploadList
-                action="http://geek.itheima.net/v1_0/upload"
-                onChange={handleUploadChange}
-                maxCount={imageType}
-              >
-                <div>
-                  <PlusOutlined />
-                </div>
-              </Upload>
-            )}
+            <div>
+              <Form.Item name="type">
+                <Radio.Group
+                  onChange={(e) => setImageType(e.target.value)}
+                >
+                  <Radio value={1}> 单图 </Radio>
+                  <Radio value={3}> 三图 </Radio>
+                  <Radio value={0}> 无图 </Radio>
+                </Radio.Group>
+              </Form.Item>
+              {imageType > 0 && (
+                <Upload
+                  name="image"
+                  listType="picture-card"
+                  showUploadList
+                  action="http://geek.itheima.net/v1_0/upload"
+                  onChange={handleUploadChange}
+                  maxCount={imageType}
+                  fileList={imageList}
+                >
+                  <div>
+                    <PlusOutlined />
+                  </div>
+                </Upload>
+              )}
+            </div>
           </Form.Item>
           <Form.Item label="内容" name="content">
             <ReactQuill

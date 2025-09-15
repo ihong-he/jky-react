@@ -1,11 +1,13 @@
-import { Breadcrumb, Button, Form, Input, Select, message, Radio, Divider, DatePicker, Table, Tag, Space } from "antd";
+import { Breadcrumb, Button, Form, Input, Select, message, Radio, Divider, DatePicker, Table, Tag, Space, Popconfirm } from "antd";
 import { HomeOutlined, ContainerOutlined, SearchOutlined, EditOutlined, DeleteOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import locale from 'antd/es/date-picker/locale/zh_CN'
 import img404 from '@/assets/error.png'
 import useChannel from '@/hooks/useChannel'
 import http from '@/utils/http'
+import { useNavigate } from "react-router-dom";
 const Article = () => {
+  const navigate = useNavigate()
   const { RangePicker } = DatePicker;
   const [articleForm] = Form.useForm();
   // 频道列表
@@ -55,7 +57,19 @@ const Article = () => {
       page
     })
   }
-
+  // 删除文章
+  const delArticle = (data) => {
+    console.log('data:', data);
+    
+    http.delete(`/mp/articles/${data.id}`).then((res) => {
+      message.success("删除成功")
+      if(res.message === "OK") {
+        fetchArticleList()
+      }else {
+        message.error(res.message || "删除失败")
+      }
+    })
+  }
 
   // 获取文章列表
   const fetchArticleList = () => {
@@ -114,13 +128,20 @@ const Article = () => {
       render: data => {
         return (
           <Space size="middle">
-            <Button type="primary" shape="circle" icon={<EditOutlined />} />
-            <Button
-              type="primary"
-              danger
-              shape="circle"
-              icon={<DeleteOutlined />}
-            />
+            <Button type="primary" shape="circle" icon={<EditOutlined />} onClick={() => navigate(`/publish?id=${data.id}`)}/>
+            <Popconfirm
+              title="确认删除该条文章吗?"
+              onConfirm={() => delArticle(data)}
+              okText="确认"
+              cancelText="取消"
+            >
+              <Button
+                type="primary"
+                danger
+                shape="circle"
+                icon={<DeleteOutlined />}
+              />
+            </Popconfirm>
           </Space>
         )
       }
