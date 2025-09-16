@@ -70,24 +70,50 @@ const Publish = () => {
       title,
       cover: {
         type: imageType,
-        images: imageList.map((item) => item.response.data.url),
+        // 根据状态处理图片地址
+        images: imageList.map((item) => {
+          if (item.response) {
+            return item.response.data.url; // 处理图片上传地址
+          } else {
+            return item.url; // 处理图片回显地址
+          }
+        }),
       },
     };
-    http
-      .post("/mp/articles?draft=false", params)
-      .then((res) => {
-        console.log(res);
-        if (res.message === "OK") {
-          message.success("发布成功！");
-          editForm.resetFields();
-          setIsPublish(true);
-        } else {
-          message.error(res.message || "发布失败！");
-        }
-      })
-      .catch((err) => {
-        console.log(err);
-      });
+    if (articleId) {
+      // 修改
+      http
+        .put(`/mp/articles/${articleId}?draft=false`, params)
+        .then((res) => {
+          console.log(res);
+          if (res.message === "OK") {
+            message.success("修改成功！");
+          } else {
+            message.error(res.message || "修改失败！");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    } else {
+      // 新增
+      http
+        .post("/mp/articles?draft=false", params)
+        .then((res) => {
+          console.log(res);
+          if (res.message === "OK") {
+            message.success("发布成功！");
+            editForm.resetFields();
+            setIsPublish(true);
+          } else {
+            message.error(res.message || "发布失败！");
+          }
+        })
+        .catch((err) => {
+          console.log(err);
+        });
+    }
+
   };
   const onFinishFailed = (errorInfo) => {
     console.log("Failed:", errorInfo);
@@ -200,7 +226,7 @@ const Publish = () => {
               重置
             </Button>
             <Button type="primary" htmlType="submit">
-              发布文章
+              {articleId ? '编辑文章' : '发布文章'}
             </Button>
           </Form.Item>
         </Form>
